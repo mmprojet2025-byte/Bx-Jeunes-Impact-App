@@ -8,7 +8,7 @@ Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centr
 
 ## Commandes
 
-Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`). La base locale tourne dans Docker : conteneur `bxji-db`, port `5433`.
+Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`). La base locale tourne dans Docker, sur le port `5432` par défaut, comme dans `database/README.md`. Si ce port est déjà pris sur la machine, en choisir un autre dans la commande `docker run` (par exemple `-p 5433:5432`) et dans `DB_URL` du fichier `.env`.
 
 Backend (dans `backend-spring/`) :
 - Compiler : `./mvnw compile`
