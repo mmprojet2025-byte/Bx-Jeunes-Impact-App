@@ -16,7 +16,8 @@ target/
 
 # VS Code
 .vscode/
-# Secrets
+
+# Secrets locaux
 .env
 .env.*
 !.env.example
