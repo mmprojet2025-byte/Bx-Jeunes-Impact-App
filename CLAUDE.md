@@ -4,7 +4,7 @@ Ce fichier guide Claude Code (claude.ai/code) quand il travaille dans ce dépôt
 
 ## Projet
 
-Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centralise les activités, les groupes, les membres, les projets, les actualités et les partenaires des jeunes. C'est un **projet d'équipe** à trois contributeurs (mmprojet2025-byte, M-Anjum, liseben), sur le dépôt GitHub `mmprojet2025-byte/Bx-Jeunes-Impact-App`. Les tâches sont suivies dans les GitHub Issues. L'application n'est pas déployée. `README.md` décrit le projet et son avancement.
+Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centralise les activités, les groupes, les membres, les projets, les actualités et les partenaires des jeunes. L'utilisateur (mmprojet2025-byte) est le **responsable du projet**. M-Anjum et liseben étaient des stagiaires : leur travail est terminé et l'utilisateur reprend le projet seul. Le dépôt GitHub est `mmprojet2025-byte/Bx-Jeunes-Impact-App`. Les tâches sont suivies dans les GitHub Issues. L'application n'est pas déployée. `README.md` décrit le projet et son avancement.
 
 ## Commandes
 
@@ -61,7 +61,7 @@ Frontend (dans `frontend-flutter/`) :
 - **Données personnelles** : les membres sont des jeunes, parfois mineurs (RGPD). Les réponses de l'API passent par des DTO avec seulement les champs utiles, jamais par l'entité, et jamais le mot de passe.
 - Ne jamais modifier à la main les fichiers `.g.dart` et `.freezed.dart` : les régénérer avec `./build_runner.sh`.
 - N'inventez aucune information sur l'ASBL (contacts, chiffres, partenaires, témoignages).
-- **Travail en équipe** (Gitflow simplifié de `backend-spring/README.md`) : une branche par ticket (`feature/<scope>-<numéro-du-ticket>-<nom-court>`, `bugfix/…`), une pull request pour fusionner, **jamais de push direct sur `main`**. La branche `dev` décrite dans ce README n'existe pas encore sur GitHub : demander avant de la créer. Ne jamais modifier ni supprimer la branche d'un autre membre.
+- **Git** (Gitflow simplifié de `backend-spring/README.md`) : une branche par ticket (`feature/<scope>-<numéro-du-ticket>-<nom-court>`, `bugfix/…`), une pull request pour fusionner, **jamais de push direct sur `main`**. La branche `dev` décrite dans ce README n'existe pas encore sur GitHub : demander avant de la créer. Les branches des anciens stagiaires peuvent contenir du travail non fusionné : les examiner avec l'utilisateur avant toute suppression ou fusion.
 - Commits au format Conventional Commits : `<type>(<scope>): <description>`, avec le scope `backend`, `frontend`, `database` ou `docs`. Utiliser le skill `/commit-propre`.
 
 ## Façon de travailler
