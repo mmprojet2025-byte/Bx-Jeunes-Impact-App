@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+Ce fichier guide Claude Code (claude.ai/code) quand il travaille dans ce dépôt.
+
+## Projet
+
+Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centralise les activités, les groupes, les membres, les projets, les actualités et les partenaires des jeunes. C'est un **projet d'équipe** à trois contributeurs (mmprojet2025-byte, M-Anjum, liseben), sur le dépôt GitHub `mmprojet2025-byte/Bx-Jeunes-Impact-App`. Les tâches sont suivies dans les GitHub Issues. L'application n'est pas déployée. `README.md` décrit le projet et son avancement.
+
+## Commandes
+
+Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`, option Docker recommandée).
+
+Backend (dans `backend-spring/`) :
+- Compiler : `./mvnw compile`
+- Lancer les tests : `./mvnw test`. Le seul test actuel (`ApiApplicationTests`) charge tout le contexte Spring : il a besoin de la base PostgreSQL locale.
+- Lancer l'API : `./mvnw spring-boot:run`, puis http://localhost:8081. Flyway applique les migrations au démarrage.
+
+Frontend (dans `frontend-flutter/`) :
+- Installer les dépendances : `flutter pub get`
+- Lancer contre le backend local : `flutter run` (adresse par défaut `http://10.0.2.2:8081`, c'est-à-dire l'ordinateur vu depuis l'émulateur Android ; pour le web ou iOS, passer `--dart-define=API_BASE_URL=http://localhost:8081`).
+- Lancer contre le backend de développement sur Render : `./run-dev.sh` (première requête lente, environ 30 s, si le serveur est en veille).
+- Régénérer le code après une modification d'un modèle freezed / json_serializable : `./build_runner.sh`.
+- Vérifier le code : `flutter analyze`
+- Lancer les tests : `flutter test`
+
+## Architecture
+
+### Backend (Java 21, Spring Boot 4, package `com.bxjeunesimpact.api`)
+
+- `controller/` : contrôleurs REST, toutes les routes commencent par `/api`.
+- `service/`, `repository/` (Spring Data JPA), `entity/` (et `entity/enums/`), `dto/request/`, `dto/response/`, `mapper/`.
+- `security/` : `SecurityConfig` (CORS, CSRF désactivé, API sans session, filtre JWT), `ApplicationConfig`, `JwtService`, `JwtAuthenticationFilter`. Routes publiques : `/api/auth/login`, `/register`, `/refresh`, `/forgot-password`, Swagger et `GET /api/news/**`. Toutes les autres demandent un jeton. `@EnableMethodSecurity` est actif : les droits par rôle se mettent avec `@PreAuthorize`.
+- Rôles : `YOUTH`, `GROUP_REFERENT`, `PROJECT_MANAGER`, `PARTNER`, `ADMIN`, `SUPER_ADMIN`.
+- Jetons : accès 1 jour, refresh 7 jours (`application.security.jwt.*`). Origines CORS : `application.cors.allowed-origins`.
+- `exception/` : `GlobalExceptionHandler` renvoie un `ErrorResponse` (validation, ressource introuvable, accès refusé…).
+- Migrations Flyway : `src/main/resources/db/migration/`, de `V1` à `V8`. `V8` ajoute des comptes de test, réservés au développement.
+
+### Frontend (Flutter, Dart 3)
+
+- Riverpod (avec générateur), GoRouter (`lib/core/router/` : `app_router.dart`, `auth_guard.dart`, `route_names.dart`), Dio, `flutter_secure_storage` pour les jetons, freezed et json_serializable, traductions dans `lib/l10n/` (`l10n.yaml`).
+- `lib/core/constants/app_config.dart` : environnement (`--dart-define=ENV`), adresse de l'API (`API_BASE_URL`) et liste des endpoints.
+- Une fonctionnalité par dossier : `lib/features/<domaine>/data` (modèles, repositories qui appellent l'API), `application` (providers), `presentation/screens` et `presentation/widgets`. Domaines : `activities`, `admin`, `auth`, `dashboard`, `groups`, `members`, `profile`, `projects`.
+- Tests : `test/`, avec `mocktail` et les aides de `test/helpers/` (`mock_api_service.dart`, `pump_app.dart`, `test_data.dart`).
+
+## État actuel (décembre 2026)
+
+À mettre à jour quand un point est réglé.
+
+- Le backend ne fournit que `POST /api/auth/register`, `POST /api/auth/login` et `GET /api/auth/me`.
+- Fichiers Java **vides** (0 octet) : `controller/ActivityController`, `ProjectController`, `StatController`, `service/ActivityService` et `ProjectService`.
+- Le frontend appelle déjà `/auth/refresh`, `/auth/forgot-password`, `/activities`, `/projects`, `/groups`, `/users`, `/news`, `/stats`, `/partners`, `/notifications` et `/participation-requests`. Pour créer une route backend, partir de ce qu'attend le repository correspondant dans `lib/features/*/data/`.
+- `application.properties` contient encore en clair le mot de passe de la base et la clé JWT. La branche distante `fix/config-secrets-env` traite peut-être ce point : la vérifier avant de refaire le travail.
+- `spring.jpa.hibernate.ddl-auto=update` alors que Flyway gère le schéma (à passer à `validate`).
+
+## Règles
+
+- **Secrets** : jamais écrits dans le code ni dans un commit, toujours lus dans des variables d'environnement. Ne jamais afficher la valeur d'un secret, ni lire `.env`.
+- **Base de données** : ne lance jamais de commande qui lit, modifie ou vide la base (`psql`, `pg_dump`, `dropdb`, `flyway clean`, `DROP`, `TRUNCATE`…). Le hook `.claude/hooks/proteger_base.py` en bloque une partie ; la règle s'applique même quand rien ne l'empêche. Conséquence du hook : une commande qui contient seulement ces mots (un `grep`, un message de commit) est bloquée aussi ; il faut la reformuler, sans contourner le hook.
+- **Migrations Flyway** : ne jamais modifier une migration existante (`V1` à `V8`, déjà appliquées chez les autres membres de l'équipe). Tout changement de schéma passe par une nouvelle migration (`V9__…`), relue avant le commit.
+- **Droits** : chaque nouvelle route a un `@PreAuthorize` adapté aux rôles. Un jeune ne voit et ne modifie que ses propres données.
+- **Données personnelles** : les membres sont des jeunes, parfois mineurs (RGPD). Les réponses de l'API passent par des DTO avec seulement les champs utiles, jamais par l'entité, et jamais le mot de passe.
+- Ne jamais modifier à la main les fichiers `.g.dart` et `.freezed.dart` : les régénérer avec `./build_runner.sh`.
+- N'inventez aucune information sur l'ASBL (contacts, chiffres, partenaires, témoignages).
+- **Travail en équipe** (Gitflow simplifié de `backend-spring/README.md`) : une branche par ticket (`feature/<scope>-<numéro-du-ticket>-<nom-court>`, `bugfix/…`), une pull request pour fusionner, **jamais de push direct sur `main`**. La branche `dev` décrite dans ce README n'existe pas encore sur GitHub : demander avant de la créer. Ne jamais modifier ni supprimer la branche d'un autre membre.
+- Commits au format Conventional Commits : `<type>(<scope>): <description>`, avec le scope `backend`, `frontend`, `database` ou `docs`. Utiliser le skill `/commit-propre`.
+
+## Façon de travailler
+
+- L'utilisateur est étudiant : explique chaque changement simplement avant de le faire.
+- Avance par petites étapes, chacune testable seule.
+- Après un changement du backend, lance `./mvnw compile` ; après un changement du frontend, lance `flutter analyze`.
+- Demande son accord avant de modifier un fichier, de faire un commit ou un push.
+- N'invente jamais d'informations.
+- Réponds en français.
