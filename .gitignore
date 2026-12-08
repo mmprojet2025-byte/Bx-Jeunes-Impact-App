@@ -21,3 +21,6 @@ target/
 .env
 .env.*
 !.env.example
+
+# Claude Code (réglages personnels)
+.claude/settings.local.json
