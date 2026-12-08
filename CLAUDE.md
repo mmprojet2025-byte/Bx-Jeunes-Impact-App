@@ -4,16 +4,16 @@ Ce fichier guide Claude Code (claude.ai/code) quand il travaille dans ce dépôt
 
 ## Projet
 
-Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centralise les activités, les groupes, les membres, les projets, les actualités et les partenaires des jeunes. L'utilisateur (mmprojet2025-byte) est le **responsable du projet**. M-Anjum et liseben étaient des stagiaires : leur travail est terminé et l'utilisateur reprend le projet seul. Le dépôt GitHub est `mmprojet2025-byte/Bx-Jeunes-Impact-App`. Les tâches sont suivies dans les GitHub Issues. L'application n'est pas déployée. `README.md` décrit le projet et son avancement.
+Application mobile et web de l'ASBL **Bx-Jeunes Impact** (Bruxelles). Elle centralise les activités, les groupes, les membres, les projets, les actualités et les partenaires des jeunes. L'utilisateur (mmprojet2025-byte) est le **responsable du projet**. M-Anjum et liseben étaient des stagiaires : leur travail est terminé. L'utilisateur travaille seul pour le moment, mais deux nouveaux stagiaires rejoindront le projet plus tard : les règles Git ci-dessous restent valables pour eux. Le dépôt GitHub est `mmprojet2025-byte/Bx-Jeunes-Impact-App`. Les tâches sont suivies dans les GitHub Issues. L'application n'est pas déployée. `README.md` décrit le projet et son avancement.
 
 ## Commandes
 
-Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`, option Docker recommandée).
+Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`). La base locale tourne dans Docker : conteneur `bxji-db`, port `5433`.
 
 Backend (dans `backend-spring/`) :
 - Compiler : `./mvnw compile`
 - Lancer les tests : `./mvnw test`. Le seul test actuel (`ApiApplicationTests`) charge tout le contexte Spring : il a besoin de la base PostgreSQL locale.
-- Lancer l'API : `./mvnw spring-boot:run`, puis http://localhost:8081. Flyway applique les migrations au démarrage.
+- Lancer l'API : d'abord charger les variables de `backend-spring/.env` (`set -a; source .env; set +a`), puis `./mvnw spring-boot:run`, et ouvrir http://localhost:8081. Flyway ne s'exécute pas pour l'instant (voir « État actuel »).
 
 Frontend (dans `frontend-flutter/`) :
 - Installer les dépendances : `flutter pub get`
@@ -49,14 +49,15 @@ Frontend (dans `frontend-flutter/`) :
 - Le backend ne fournit que `POST /api/auth/register`, `POST /api/auth/login` et `GET /api/auth/me`.
 - Fichiers Java **vides** (0 octet) : `controller/ActivityController`, `ProjectController`, `StatController`, `service/ActivityService` et `ProjectService`.
 - Le frontend appelle déjà `/auth/refresh`, `/auth/forgot-password`, `/activities`, `/projects`, `/groups`, `/users`, `/news`, `/stats`, `/partners`, `/notifications` et `/participation-requests`. Pour créer une route backend, partir de ce qu'attend le repository correspondant dans `lib/features/*/data/`.
-- `application.properties` contient encore en clair le mot de passe de la base et la clé JWT. La branche distante `fix/config-secrets-env` traite peut-être ce point : la vérifier avant de refaire le travail.
-- `spring.jpa.hibernate.ddl-auto=update` alors que Flyway gère le schéma (à passer à `validate`).
+- **Flyway ne s'exécute jamais.** Spring Boot 4 demande le module `spring-boot-starter-flyway`, absent du `pom.xml` (seuls `flyway-core` et `flyway-database-postgresql` y sont). Les migrations `V1` à `V8` n'ont donc jamais été appliquées : c'est Hibernate (`spring.jpa.hibernate.ddl-auto=update`) qui crée les tables à partir des entités. Les tables `projects`, `partners` et `activities` n'existent pas en base.
+- **La connexion (`POST /api/auth/login`) renvoie 500 dès la 2ᵉ connexion d'un même utilisateur.** Dans `AuthenticationService.authenticate()`, `deleteByUserId` est appelé avant `save`, mais Hibernate exécute l'insertion du nouveau refresh token avant la suppression de l'ancien, ce qui viole la contrainte unique sur `user_id` (ajoutée par Hibernate à cause du `@OneToOne`).
+- La branche distante `50-front-what-is-missing` (non fusionnée, sans pull request) remplace `Navigator` par GoRouter dans les écrans de connexion. `main` a déjà corrigé `login_screen` et `forgot_password_screen` ; il reste à refaire la correction dans `register_screen.dart` sur une nouvelle branche.
 
 ## Règles
 
 - **Secrets** : jamais écrits dans le code ni dans un commit, toujours lus dans des variables d'environnement. Ne jamais afficher la valeur d'un secret, ni lire `.env`.
 - **Base de données** : ne lance jamais de commande qui lit, modifie ou vide la base (`psql`, `pg_dump`, `dropdb`, `flyway clean`, `DROP`, `TRUNCATE`…). Le hook `.claude/hooks/proteger_base.py` en bloque une partie ; la règle s'applique même quand rien ne l'empêche. Conséquence du hook : une commande qui contient seulement ces mots (un `grep`, un message de commit) est bloquée aussi ; il faut la reformuler, sans contourner le hook.
-- **Migrations Flyway** : ne jamais modifier une migration existante (`V1` à `V8`, déjà appliquées chez les autres membres de l'équipe). Tout changement de schéma passe par une nouvelle migration (`V9__…`), relue avant le commit.
+- **Migrations Flyway** : ne pas modifier `V1` à `V8` sans l'accord de l'utilisateur. Elles n'ont jamais été exécutées (Flyway était inactif) : si l'une d'elles échoue au premier lancement, la corriger est permis, avec accord, tant qu'aucune base partagée ne l'a appliquée. Ensuite, tout changement de schéma passe par une nouvelle migration (`V9` et suivantes). Chaque nouvelle migration est relue avant le commit.
 - **Droits** : chaque nouvelle route a un `@PreAuthorize` adapté aux rôles. Un jeune ne voit et ne modifie que ses propres données.
 - **Données personnelles** : les membres sont des jeunes, parfois mineurs (RGPD). Les réponses de l'API passent par des DTO avec seulement les champs utiles, jamais par l'entité, et jamais le mot de passe.
 - Ne jamais modifier à la main les fichiers `.g.dart` et `.freezed.dart` : les régénérer avec `./build_runner.sh`.
