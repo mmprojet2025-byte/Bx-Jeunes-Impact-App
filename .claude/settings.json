@@ -7,8 +7,9 @@
       "Bash(git log *)",
       "Bash(git branch *)",
       "Bash(git fetch *)",
-      "Bash(./mvnw compile *)",
-      "Bash(./mvnw test *)",
+      "Bash(./mvnw compile)",
+      "Bash(./mvnw -q compile)",
+      "Bash(./mvnw test)",
       "Bash(flutter analyze *)",
       "Bash(flutter test *)",
       "Bash(flutter pub get *)"
