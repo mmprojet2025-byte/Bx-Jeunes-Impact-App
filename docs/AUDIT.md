@@ -12,7 +12,7 @@ Ce rapport décrit l'état du projet au moment de l'audit (9 décembre 2026). Le
 |---|---|---|
 | #70 | – | Erreur 500 à la 2ᵉ connexion (correctif décrit plus haut) |
 | #72 | #71 | I2, I5 |
-| #74 | #73 | C6, I3, I4, M16 ; en partie M3 et I12 |
+| #74 | #73 | C6, I3, I4, M16 ; en partie M3 (reste la contrainte UNIQUE) et I12 |
 | – | – | M1 (dossier `config/` supprimé avant la PR #70) |
 
 ## Critique
@@ -51,7 +51,7 @@ Ce rapport décrit l'état du projet au moment de l'audit (9 décembre 2026). Le
 |---|---|---|---|
 | M1 | ✅ **Corrigé (dossier supprimé)** — Classe vide non suivie par Git. | `config/SecurityConfig.java` | La supprimer. |
 | M2 | Code mort et doublons backend : `generateToken(Map, UserDetails)` ; `toUserResponse` refait le travail de `UserMapper.toResponse` ; `@EntityScan` est redondant ; 5 fichiers Java vides. | `JwtService.java:52` ; `AuthenticationService.java:98-114` ; `BxJeunesImpactApplication.java:8` | Supprimer, et utiliser `userMapper`. |
-| M3 | 🟡 **En partie (PR #74 : refresh token haché ; contrainte UNIQUE toujours absente)** — `refresh_tokens` : pas de `UNIQUE(user_id)` dans V7 alors que l'entité a `@OneToOne` ; `token VARCHAR(255)` est trop court pour un e-mail long (plus de 60 caractères environ), et le jeton est stocké en clair. | `V7:3-5` ; `RefreshToken.java:16-24` | Décider « 1 appareil » ou « plusieurs appareils » (`@ManyToOne`), puis `V9`. Stocker un hash. |
+| M3 | 🟡 **En partie (PR #74)** — Reste : `refresh_tokens` n'a pas de `UNIQUE(user_id)` dans V7 alors que l'entité a `@OneToOne`. ~~`token VARCHAR(255)` est trop court pour un e-mail long, et le jeton est stocké en clair~~ : réglé, le jeton est opaque (43 caractères) et seul son hash SHA-256 (64 caractères) est stocké. | `V7:3-5` ; `RefreshToken.java:16-24` | Décider « 1 appareil » ou « plusieurs appareils » (`@ManyToOne`), puis `V9`. ~~Stocker un hash.~~ (fait) |
 | M4 | `expiry_date TIMESTAMP` alors que l'entité utilise `Instant` (`timestamptz`). Les colonnes `active` et `status` acceptent NULL en base mais pas dans l'entité. | `V7:4` ; `V2:6,17` ; `V4:16` | À aligner dans `V9`, sinon le mode `validate` signalera l'écart. |
 | M5 | Logs trop bavards : `show-sql=true` et Flyway en `DEBUG`. Dans le front, `LogInterceptor` affiche en debug les mots de passe et les jetons. | `application.properties:10,18` ; `api_service.dart:31-37` | Les désactiver hors du profil `dev`, et `requestBody: false` sur les routes d'authentification. |
 | M6 | CORS : `allowCredentials(true)` ne sert à rien (pas de cookies), et le port `59935` est arbitraire. | `SecurityConfig.java:82` ; `application.properties:38` | Mettre `false` et documenter le port de Flutter web (`--web-port`). |
