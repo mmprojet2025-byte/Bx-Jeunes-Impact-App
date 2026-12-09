@@ -12,6 +12,7 @@ import com.bxjeunesimpact.api.mapper.UserMapper;
 import com.bxjeunesimpact.api.repository.RefreshTokenRepository;
 import com.bxjeunesimpact.api.repository.UserRepository;
 import com.bxjeunesimpact.api.security.JwtService;
+import com.bxjeunesimpact.api.security.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +33,7 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final RefreshTokenRepository refreshTokenRepository;
     private final UserMapper userMapper;
+    private final RefreshTokenService refreshTokenService;
 
     @Transactional
     public AuthenticationResponse register(UserCreateRequest request) {
@@ -81,10 +83,11 @@ public class AuthenticationService {
      */
     private AuthenticationResponse issueTokens(User user) {
         var accessToken = jwtService.generateToken(user);
-        var refreshToken = jwtService.generateRefreshToken(user);
+        // Refresh token opaque : le client reçoit la valeur en clair, la base n'en garde que le hash
+        var refreshToken = refreshTokenService.generate();
 
         RefreshToken rt = new RefreshToken();
-        rt.setToken(refreshToken);
+        rt.setToken(refreshTokenService.hash(refreshToken));
         rt.setExpiryDate(Instant.now().plusMillis(jwtService.getRefreshExpiration()));
         rt.setUser(user);
         refreshTokenRepository.save(rt);
