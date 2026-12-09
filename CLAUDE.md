@@ -12,7 +12,7 @@ Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`). L
 
 Backend (dans `backend-spring/`) :
 - Compiler : `./mvnw compile`
-- Lancer les tests : `./mvnw test`. Le seul test actuel (`ApiApplicationTests`) charge tout le contexte Spring : il a besoin de la base PostgreSQL locale.
+- Lancer les tests unitaires (sans base) : `./mvnw test -Dtest='JwtServiceTest,AuthenticationServiceTest,GlobalExceptionHandlerTest'`. Ne pas lancer `./mvnw test` seul : `ApiApplicationTests` charge tout le contexte Spring et se connecte à la base PostgreSQL locale.
 - Lancer l'API : d'abord charger les variables de `backend-spring/.env` (`set -a; source .env; set +a`), puis `./mvnw spring-boot:run`, et ouvrir http://localhost:8081. Flyway ne s'exécute pas pour l'instant (voir « État actuel »).
 
 Frontend (dans `frontend-flutter/`) :
@@ -44,13 +44,14 @@ Frontend (dans `frontend-flutter/`) :
 
 ## État actuel (décembre 2026)
 
-À mettre à jour quand un point est réglé.
+À mettre à jour quand un point est réglé. Le travail de remise en état suit `docs/PLAN.md`, à partir des points de `docs/AUDIT.md`.
 
 - Le backend ne fournit que `POST /api/auth/register`, `POST /api/auth/login` et `GET /api/auth/me`.
+- Erreurs de l'API (#71) : toutes au format `ErrorResponse`. Sans jeton : 401 `UNAUTHORIZED` ; jeton expiré : 401 `TOKEN_EXPIRED` ; jeton invalide, refresh token utilisé comme jeton d'accès ou compte désactivé : 401 `INVALID_TOKEN`. Route inconnue 404, JSON illisible 400, mauvaise méthode 405, type de contenu 415, contrainte violée 409.
+- Jetons (#73) : le jeton d'accès porte `token_type=access` et dure 1 jour (`expiresIn` = 86400). Le refresh token est une valeur aléatoire opaque ; la base n'en garde que le hash SHA-256 (`RefreshTokenService`). `/auth/refresh` et `/auth/logout` n'existent pas encore.
 - Fichiers Java **vides** (0 octet) : `controller/ActivityController`, `ProjectController`, `StatController`, `service/ActivityService` et `ProjectService`.
 - Le frontend appelle déjà `/auth/refresh`, `/auth/forgot-password`, `/activities`, `/projects`, `/groups`, `/users`, `/news`, `/stats`, `/partners`, `/notifications` et `/participation-requests`. Pour créer une route backend, partir de ce qu'attend le repository correspondant dans `lib/features/*/data/`.
 - **Flyway ne s'exécute jamais.** Spring Boot 4 demande le module `spring-boot-starter-flyway`, absent du `pom.xml` (seuls `flyway-core` et `flyway-database-postgresql` y sont). Les migrations `V1` à `V8` n'ont donc jamais été appliquées : c'est Hibernate (`spring.jpa.hibernate.ddl-auto=update`) qui crée les tables à partir des entités. Les tables `projects`, `partners` et `activities` n'existent pas en base.
-- **La connexion (`POST /api/auth/login`) renvoie 500 dès la 2ᵉ connexion d'un même utilisateur.** Dans `AuthenticationService.authenticate()`, `deleteByUserId` est appelé avant `save`, mais Hibernate exécute l'insertion du nouveau refresh token avant la suppression de l'ancien, ce qui viole la contrainte unique sur `user_id` (ajoutée par Hibernate à cause du `@OneToOne`).
 - La branche distante `50-front-what-is-missing` (non fusionnée, sans pull request) remplace `Navigator` par GoRouter dans les écrans de connexion. `main` a déjà corrigé `login_screen` et `forgot_password_screen` ; il reste à refaire la correction dans `register_screen.dart` sur une nouvelle branche.
 
 ## Règles
