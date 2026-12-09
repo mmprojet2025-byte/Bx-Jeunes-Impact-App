@@ -27,6 +27,8 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final AuthenticationProvider authenticationProvider;
+    private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final RestAccessDeniedHandler accessDeniedHandler;
 
     @Value("${application.cors.allowed-origins}")
     private List<String> allowedOrigins;
@@ -64,8 +66,13 @@ public class SecurityConfig {
             )
             // 4. Mode Stateless (Pas de session HTTP)
             .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // 5. Réponses JSON (ErrorResponse) : 401 sans authentification, 403 sans le bon rôle
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler)
+            )
             .authenticationProvider(authenticationProvider)
-            // 5. Ajout de notre filtre JWT
+            // 6. Ajout de notre filtre JWT
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
