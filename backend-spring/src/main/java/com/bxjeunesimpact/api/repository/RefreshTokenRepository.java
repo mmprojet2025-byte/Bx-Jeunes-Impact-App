@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long> {
+    // Attention : passer le hash du jeton (RefreshTokenService.hash), pas la valeur en clair
     Optional<RefreshToken> findByToken(String token);
     
     // Requête explicite : le DELETE part tout de suite en base, avant l'INSERT du

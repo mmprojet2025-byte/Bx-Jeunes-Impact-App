@@ -2,6 +2,7 @@ package com.bxjeunesimpact.api.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -93,8 +94,9 @@ public class GlobalExceptionHandler {
     // --- 409 CONFLICT (Contrainte de base de données violée) ---
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest request) {
-        // Le détail SQL reste dans les logs du serveur : il n'est jamais renvoyé au client
-        log.warn("Contrainte de données violée (409) sur {} : {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        // RGPD : on ne journalise que le nom de la contrainte. Le message SQL contient les
+        // valeurs en conflit (par exemple un e-mail) : il n'est ni journalisé ni renvoyé au client.
+        log.warn("Contrainte de données violée (409) sur {} : contrainte {}", request.getRequestURI(), constraintName(ex));
         return buildResponse(HttpStatus.CONFLICT, "DATA_CONFLICT", "Cette opération entre en conflit avec des données existantes", request.getRequestURI());
     }
 
@@ -147,6 +149,17 @@ public class GlobalExceptionHandler {
         // Pour les erreurs 500, on utilise log.error et on passe l'exception pour avoir la Stack Trace
         log.error("Erreur critique inattendue (500) sur {} : ", request.getRequestURI(), ex);
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "Une erreur interne inattendue est survenue", request.getRequestURI());
+    }
+
+    // Cherche le nom de la contrainte violée (ex : users_email_key) dans la chaîne des causes,
+    // sans jamais lire le message SQL qui contient les valeurs.
+    static String constraintName(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof ConstraintViolationException cve && cve.getConstraintName() != null) {
+                return cve.getConstraintName();
+            }
+        }
+        return "inconnue";
     }
 
     // Méthode utilitaire pour factoriser la construction des réponses sans champs fieldErrors

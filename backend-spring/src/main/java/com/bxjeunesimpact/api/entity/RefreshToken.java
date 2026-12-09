@@ -13,6 +13,7 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Hash SHA-256 (hexadécimal) du refresh token, jamais la valeur en clair : voir RefreshTokenService
     @Column(nullable = false, unique = true)
     private String token;
 
