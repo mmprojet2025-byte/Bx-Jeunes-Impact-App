@@ -2,13 +2,21 @@ package com.bxjeunesimpact.api.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +45,57 @@ public class GlobalExceptionHandler {
                 fieldErrors
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    // --- 400 BAD REQUEST (Corps JSON illisible ou mal formé) ---
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        log.warn("Corps de requête illisible (400) sur {}", request.getRequestURI());
+        return buildResponse(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST", "Le corps de la requête est illisible ou mal formé", request.getRequestURI());
+    }
+
+    // --- 400 BAD REQUEST (Paramètre manquant ou de mauvais type) ---
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidParameterException(Exception ex, HttpServletRequest request) {
+        log.warn("Paramètre invalide (400) sur {} : {}", request.getRequestURI(), ex.getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_PARAMETER", "Paramètre de requête manquant ou invalide", request.getRequestURI());
+    }
+
+    // --- 404 NOT FOUND (Route inconnue) ---
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest request) {
+        log.warn("Route inconnue (404) : {} {}", request.getMethod(), request.getRequestURI());
+        return buildResponse(HttpStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "Cette route n'existe pas", request.getRequestURI());
+    }
+
+    // --- 405 METHOD NOT ALLOWED (Méthode HTTP non permise sur cette route) ---
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        log.warn("Méthode non permise (405) : {} {}", request.getMethod(), request.getRequestURI());
+        ResponseEntity<ErrorResponse> response = buildResponse(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED",
+                "La méthode " + request.getMethod() + " n'est pas permise sur cette route", request.getRequestURI());
+        // L'en-tête Allow indique les méthodes acceptées (exigé par HTTP pour un 405)
+        if (ex.getSupportedHttpMethods() != null) {
+            return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                    .allow(ex.getSupportedHttpMethods().toArray(new HttpMethod[0]))
+                    .body(response.getBody());
+        }
+        return response;
+    }
+
+    // --- 415 UNSUPPORTED MEDIA TYPE (Content-Type non accepté) ---
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, HttpServletRequest request) {
+        log.warn("Type de contenu non supporté (415) sur {} : {}", request.getRequestURI(), ex.getContentType());
+        return buildResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE", "Type de contenu non supporté, utilisez application/json", request.getRequestURI());
+    }
+
+    // --- 409 CONFLICT (Contrainte de base de données violée) ---
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest request) {
+        // Le détail SQL reste dans les logs du serveur : il n'est jamais renvoyé au client
+        log.warn("Contrainte de données violée (409) sur {} : {}", request.getRequestURI(), ex.getMostSpecificCause().getMessage());
+        return buildResponse(HttpStatus.CONFLICT, "DATA_CONFLICT", "Cette opération entre en conflit avec des données existantes", request.getRequestURI());
     }
 
     // --- 404 NOT FOUND (Entité introuvable) ---

@@ -7,6 +7,7 @@ import com.bxjeunesimpact.api.dto.response.UserResponse;
 import com.bxjeunesimpact.api.entity.RefreshToken;
 import com.bxjeunesimpact.api.entity.User;
 import com.bxjeunesimpact.api.entity.enums.Role;
+import com.bxjeunesimpact.api.exception.ResourceNotFoundException;
 import com.bxjeunesimpact.api.mapper.UserMapper;
 import com.bxjeunesimpact.api.repository.RefreshTokenRepository;
 import com.bxjeunesimpact.api.repository.UserRepository;
@@ -115,7 +116,7 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Utilisateur introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable"));
         return toUserResponse(user);
     }
 }
