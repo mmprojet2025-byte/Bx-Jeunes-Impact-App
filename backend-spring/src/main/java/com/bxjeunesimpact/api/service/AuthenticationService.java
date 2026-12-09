@@ -19,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
+import java.time.Instant;
 import java.util.Set;
 
 @Service
@@ -50,22 +51,8 @@ public class AuthenticationService {
 
         user = userRepository.save(user);
 
-        // Génération des tokens
-        var jwtToken = jwtService.generateToken(user);
-        var refreshToken = jwtService.generateRefreshToken(user);
-
-        // Sauvegarde du Refresh Token en BDD pour ce nouvel utilisateur
-        RefreshToken rt = new RefreshToken();
-        rt.setToken(refreshToken);
-        rt.setExpiryDate(java.time.Instant.now().plusMillis(604800000L)); // 7 jours
-        rt.setUser(user);
-        refreshTokenRepository.save(rt);
-
-        // On mappe l'entité User vers le DTO UserResponse
-        UserResponse userResponse = userMapper.toResponse(user);
-
-        // On retourne le bon constructeur !
-        return new AuthenticationResponse(userResponse, jwtToken, refreshToken, 900L); // 900s = 15 min
+        // Nouvel utilisateur : il n'a pas encore de refresh token à supprimer
+        return issueTokens(user);
     }
 
     @Transactional
@@ -79,22 +66,33 @@ public class AuthenticationService {
         // 2. Si on arrive ici, les identifiants sont bons. On récupère l'utilisateur.
         var user = userRepository.findByEmail(request.email()).orElseThrow();
 
-        // 3. Génération des nouveaux tokens
-        var jwtToken = jwtService.generateToken(user);
+        // 3. On supprime l'ancien refresh token (s'il existe) AVANT d'en créer un nouveau :
+        //    la contrainte unique sur user_id n'en permet qu'un par utilisateur.
+        refreshTokenRepository.deleteByUserId(user.getId());
+
+        // 4. Nouveaux jetons et réponse
+        return issueTokens(user);
+    }
+
+    /**
+     * Crée un jeton d'accès et un refresh token pour l'utilisateur, enregistre le
+     * refresh token en base et prépare la réponse. Les durées viennent de
+     * application.properties (via JwtService), jamais de valeurs écrites en dur.
+     */
+    private AuthenticationResponse issueTokens(User user) {
+        var accessToken = jwtService.generateToken(user);
         var refreshToken = jwtService.generateRefreshToken(user);
 
-        // 4. Mise à jour du token en base (on supprime l'ancien s'il existe, on crée le nouveau)
-        refreshTokenRepository.deleteByUserId(user.getId());
         RefreshToken rt = new RefreshToken();
         rt.setToken(refreshToken);
-        rt.setExpiryDate(java.time.Instant.now().plusMillis(604800000L)); // 7 jours
+        rt.setExpiryDate(Instant.now().plusMillis(jwtService.getRefreshExpiration()));
         rt.setUser(user);
         refreshTokenRepository.save(rt);
 
-        // 5. On prépare la réponse avec le UserResponse complet
         UserResponse userResponse = userMapper.toResponse(user);
+        long expiresInSeconds = jwtService.getJwtExpiration() / 1000;
 
-        return new AuthenticationResponse(userResponse, jwtToken, refreshToken, 900L); // 900s = 15 min
+        return new AuthenticationResponse(userResponse, accessToken, refreshToken, expiresInSeconds);
     }
     @Transactional(readOnly = true)
     public UserResponse toUserResponse(User user) {

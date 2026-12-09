@@ -27,6 +27,16 @@ public class JwtService {
     @Value("${application.security.jwt.refresh-token.expiration}")
     private long refreshExpiration;
 
+    /** Durée de vie du jeton d'accès, en millisecondes (application.security.jwt.expiration). */
+    public long getJwtExpiration() {
+        return jwtExpiration;
+    }
+
+    /** Durée de vie du refresh token, en millisecondes (application.security.jwt.refresh-token.expiration). */
+    public long getRefreshExpiration() {
+        return refreshExpiration;
+    }
+
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
