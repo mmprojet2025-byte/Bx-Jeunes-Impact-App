@@ -53,6 +53,13 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.CONFLICT, "ILLEGAL_STATE", ex.getMessage(), request.getRequestURI());
     }
 
+    // --- 401 UNAUTHORIZED (Jeton expiré ou invalide : TOKEN_EXPIRED / INVALID_TOKEN) ---
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTokenException(InvalidTokenException ex, HttpServletRequest request) {
+        log.warn("Jeton refusé (401, {}) sur {}", ex.getCode(), request.getRequestURI());
+        return buildResponse(HttpStatus.UNAUTHORIZED, ex.getCode(), ex.getMessage(), request.getRequestURI());
+    }
+
     // --- 401 UNAUTHORIZED (Non authentifié) ---
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex, HttpServletRequest request) {

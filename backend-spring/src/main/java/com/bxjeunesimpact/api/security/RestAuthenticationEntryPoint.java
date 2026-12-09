@@ -1,5 +1,6 @@
 package com.bxjeunesimpact.api.security;
 
+import com.bxjeunesimpact.api.exception.InvalidTokenException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,6 +31,16 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException authException) {
-        resolver.resolveException(request, response, null, authException);
+        // Si JwtAuthenticationFilter a refusé le jeton, on précise la raison.
+        Object reason = request.getAttribute(JwtAuthenticationFilter.AUTH_ERROR_ATTRIBUTE);
+        AuthenticationException exception = authException;
+        if (InvalidTokenException.TOKEN_EXPIRED.equals(reason)) {
+            exception = new InvalidTokenException(InvalidTokenException.TOKEN_EXPIRED,
+                    "Session expirée, veuillez vous reconnecter");
+        } else if (InvalidTokenException.INVALID_TOKEN.equals(reason)) {
+            exception = new InvalidTokenException(InvalidTokenException.INVALID_TOKEN,
+                    "Jeton d'authentification invalide");
+        }
+        resolver.resolveException(request, response, null, exception);
     }
 }
