@@ -4,6 +4,8 @@ import com.bxjeunesimpact.api.entity.enums.PartnerLevel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,7 +23,9 @@ public class Partner {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    // Enum PostgreSQL natif (créé par V1) : NAMED_ENUM l'envoie comme enum et non comme varchar
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false, columnDefinition = "partner_level_enum")
     private PartnerLevel level = PartnerLevel.SIMPLE;
 

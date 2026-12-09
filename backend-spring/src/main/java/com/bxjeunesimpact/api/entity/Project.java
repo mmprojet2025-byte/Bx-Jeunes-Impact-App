@@ -4,6 +4,8 @@ import com.bxjeunesimpact.api.entity.enums.ProjectStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
@@ -22,7 +24,9 @@ public class Project {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
+    // Enum PostgreSQL natif (créé par V1) : NAMED_ENUM l'envoie comme enum et non comme varchar
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(columnDefinition = "project_status_enum")
     private ProjectStatus status = ProjectStatus.PENDING;
 

@@ -3,6 +3,8 @@ package com.bxjeunesimpact.api.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 import com.bxjeunesimpact.api.entity.enums.*;
 
@@ -29,7 +31,9 @@ public class Registration {
     @Column(name = "registration_date", updatable = false)
     private LocalDateTime registrationDate;
 
+    // Enum PostgreSQL natif (créé par V1) : NAMED_ENUM l'envoie comme enum et non comme varchar
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false, columnDefinition = "registration_status_enum")
     private RegistrationStatus status = RegistrationStatus.REGISTERED;
 }
