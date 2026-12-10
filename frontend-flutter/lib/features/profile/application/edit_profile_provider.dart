@@ -1,7 +1,6 @@
 import 'package:bx_jeunes_impact/features/profile/data/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'profile_provider.dart';
-import 'profile_repository.dart';
 
 class EditProfileState {
   final bool isLoading; final bool success; final String? error;

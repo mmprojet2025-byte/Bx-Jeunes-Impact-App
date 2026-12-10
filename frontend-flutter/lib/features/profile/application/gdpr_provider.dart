@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'profile_repository.dart';
+import '../data/profile_repository.dart';
 
 class GdprState {
   final bool isLoading; final bool deleted; final String? error;

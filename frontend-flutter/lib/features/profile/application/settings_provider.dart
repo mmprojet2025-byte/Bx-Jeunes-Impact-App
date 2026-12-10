@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../features/profile/data/user_preferences.dart';
-import 'profile_repository.dart';
+import '../data/profile_repository.dart';
 
 final settingsProvider =
     AsyncNotifierProvider<SettingsNotifier, UserPreferences>(SettingsNotifier.new);
