@@ -57,6 +57,12 @@ docs/              documentation (décisions d'architecture, API, maquettes)
 
    Par défaut, l'application pointe vers le backend local (voir `lib/core/constants/app_config.dart`).
 
+### Bases créées avant Flyway
+
+Avant le ticket #76, Flyway ne s'exécutait pas : c'est Hibernate qui créait les tables, avec un schéma différent de celui des migrations (enums en texte, tables `projects`, `activities` et `partners` absentes). Une telle base n'a pas de table `flyway_schema_history` : Flyway refuse de la migrer et l'API ne démarre pas. Ce refus ne modifie rien et ne perd aucune donnée.
+
+**Toute base créée avant Flyway doit être recréée vide avant de déployer cette version**, y compris une éventuelle base utilisée par le backend sur Render. Au démarrage suivant, Flyway crée tout le schéma. Les données de ces bases (des données de test, l'application n'étant pas en production) sont perdues ; n'utilisez pas `baseline-on-migrate`, qui cacherait les écarts de schéma.
+
 ## Sécurité
 
 - Authentification par jetons JWT et refresh tokens.
