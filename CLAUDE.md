@@ -13,7 +13,7 @@ Base de données : PostgreSQL 16, base `bxji_dev` (voir `database/README.md`). L
 Backend (dans `backend-spring/`) :
 - Compiler : `./mvnw compile`
 - Lancer les tests unitaires (sans base) : `./mvnw test -Dtest='JwtServiceTest,AuthenticationServiceTest,GlobalExceptionHandlerTest'`. Ne pas lancer `./mvnw test` seul : `ApiApplicationTests` charge tout le contexte Spring et se connecte à la base PostgreSQL locale.
-- Lancer l'API : d'abord charger les variables de `backend-spring/.env` (`set -a; source .env; set +a`), puis `./mvnw spring-boot:run`, et ouvrir http://localhost:8081. Flyway ne s'exécute pas pour l'instant (voir « État actuel »).
+- Lancer l'API : d'abord charger les variables de `backend-spring/.env` (`set -a; source .env; set +a`), puis `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`, et ouvrir http://localhost:8081. Le profil `dev` applique aussi `V8` (comptes de test).
 
 Frontend (dans `frontend-flutter/`) :
 - Installer les dépendances : `flutter pub get`
@@ -33,7 +33,7 @@ Frontend (dans `frontend-flutter/`) :
 - Rôles : `YOUTH`, `GROUP_REFERENT`, `PROJECT_MANAGER`, `PARTNER`, `ADMIN`, `SUPER_ADMIN`.
 - Jetons : accès 1 jour, refresh 7 jours (`application.security.jwt.*`). Origines CORS : `application.cors.allowed-origins`.
 - `exception/` : `GlobalExceptionHandler` renvoie un `ErrorResponse` (validation, ressource introuvable, accès refusé…).
-- Migrations Flyway : `src/main/resources/db/migration/`, de `V1` à `V8`. `V8` ajoute des comptes de test, réservés au développement.
+- Migrations Flyway : `src/main/resources/db/migration/`, de `V1` à `V7`. `V8` (comptes de test) est dans `db/dev-data/`, chargé seulement avec le profil `dev` (`application-dev.properties`).
 
 ### Frontend (Flutter, Dart 3)
 
@@ -51,7 +51,7 @@ Frontend (dans `frontend-flutter/`) :
 - Jetons (#73) : le jeton d'accès porte `token_type=access` et dure 1 jour (`expiresIn` = 86400). Le refresh token est une valeur aléatoire opaque ; la base n'en garde que le hash SHA-256 (`RefreshTokenService`). `/auth/refresh` et `/auth/logout` n'existent pas encore.
 - Fichiers Java **vides** (0 octet) : `controller/ActivityController`, `ProjectController`, `StatController`, `service/ActivityService` et `ProjectService`.
 - Le frontend appelle déjà `/auth/refresh`, `/auth/forgot-password`, `/activities`, `/projects`, `/groups`, `/users`, `/news`, `/stats`, `/partners`, `/notifications` et `/participation-requests`. Pour créer une route backend, partir de ce qu'attend le repository correspondant dans `lib/features/*/data/`.
-- **Flyway ne s'exécute jamais.** Spring Boot 4 demande le module `spring-boot-starter-flyway`, absent du `pom.xml` (seuls `flyway-core` et `flyway-database-postgresql` y sont). Les migrations `V1` à `V8` n'ont donc jamais été appliquées : c'est Hibernate (`spring.jpa.hibernate.ddl-auto=update`) qui crée les tables à partir des entités. Les tables `projects`, `partners` et `activities` n'existent pas en base.
+- Flyway est actif (#76, PR #77) : `spring-boot-starter-flyway`, `ddl-auto=validate` (Hibernate vérifie le schéma sans le modifier). Les 8 migrations sont appliquées sur la base locale. Une base créée avant Flyway (Render compris) doit être recréée vide avant un déploiement (voir « Bases créées avant Flyway » dans `README.md`).
 - La branche distante `50-front-what-is-missing` (non fusionnée, sans pull request) remplace `Navigator` par GoRouter dans les écrans de connexion. `main` a déjà corrigé `login_screen` et `forgot_password_screen` ; il reste à refaire la correction dans `register_screen.dart` sur une nouvelle branche.
 
 ## Règles
