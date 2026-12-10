@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../features/admin/data/partner_repository.dart';
+import '../../data/partner_repository.dart';
 
 class PartnerLevelBadge extends StatelessWidget {
   final PartnerLevel level;
