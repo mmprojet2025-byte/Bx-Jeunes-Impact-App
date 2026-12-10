@@ -4,6 +4,8 @@ import com.bxjeunesimpact.api.entity.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -38,8 +40,10 @@ public class User implements UserDetails{
 
     @ElementCollection(targetClass = Role.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    // Enum PostgreSQL natif (créé par V1) : NAMED_ENUM l'envoie comme enum et non comme varchar
     @Enumerated(EnumType.STRING)
-    @Column(name = "role")
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "role", columnDefinition = "role_enum")
     private Set<Role> roles = new HashSet<>();
 
     // Un jeune appartient à un seul groupe (Correction de l'architecture)

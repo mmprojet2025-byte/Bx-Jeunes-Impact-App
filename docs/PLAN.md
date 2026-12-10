@@ -13,6 +13,12 @@ on reprend à la première case non cochée.
 - Fin de phase : push, PR qui ferme le ticket avec le tableau des résultats, relecture Codex,
   fusion si elle est propre, retour sur `main`, suppression de la branche.
 - La case cochée ici et « État actuel » de CLAUDE.md sont mis à jour dans la PR suivante.
+- Remarques de la relecture Codex :
+  - **P1 et P2** : toujours corrigées dans la PR.
+  - **P3** : corrigées seulement si elles touchent au code. Sur une PR de documentation, elles sont
+    notées dans la description de la PR, et la PR est fusionnée sans redemander de relecture.
+  - Une PR déjà relue deux fois par Codex ne fait plus l'objet d'une nouvelle demande de relecture
+    pour des P3.
 
 ⚠️ = étape qui attend une décision ou une action du responsable du projet.
 
@@ -20,12 +26,12 @@ on reprend à la première case non cochée.
 
 ## Phase 0 — Plan et audit
 
-- [ ] 0.1 Ajouter `docs/AUDIT.md` et ce plan, mettre à jour « État actuel » de CLAUDE.md
-  (branche `docs/plan-et-audit`).
+- [x] 0.1 Ajouter `docs/AUDIT.md` et ce plan, mettre à jour « État actuel » de CLAUDE.md
+  (branche `docs/plan-et-audit`, PR #75).
 
 ## Phase 1 — Activer Flyway (audit étape 4 : C3, C4, C5)
 
-- [ ] 1.1 Ticket et branche.
+- [x] 1.1 Ticket #76 et branche `bugfix/76-activer-flyway`.
 - [ ] 1.2 Ajouter `spring-boot-starter-flyway` au `pom.xml` (C4).
 - [ ] 1.3 `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` sur les champs enum : `User.roles`, `Project.status`,
   `Activity.category`, `Partner.level`, `Registration.status` (C3).

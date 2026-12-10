@@ -20,7 +20,7 @@ Application **mobile et web** de l'ASBL **Bx-Jeunes Impact**, qui centralise les
 |---|---|
 | Frontend | Flutter (Dart 3), Riverpod, GoRouter, Dio, stockage sécurisé des jetons |
 | Backend | Java 21, Spring Boot 4, Spring Security, JWT |
-| Base de données | PostgreSQL, migrations Flyway (`V1` à `V8`) |
+| Base de données | PostgreSQL, migrations Flyway (`V1` à `V7`, plus `V8` en développement) |
 
 ## Structure du dépôt
 
@@ -41,12 +41,12 @@ docs/              documentation (décisions d'architecture, API, maquettes)
    ```bash
    cd backend-spring
    set -a; source .env; set +a   # macOS / Linux
-   ./mvnw spring-boot:run
+   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
    ```
 
    Sous Windows ou dans un IDE, définir les mêmes variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET_KEY`) dans la configuration de lancement.
 
-   L'API écoute sur `http://localhost:8081`. Flyway crée les tables au démarrage et la migration `V8` ajoute des comptes de test **réservés au développement**.
+   L'API écoute sur `http://localhost:8081`. Flyway crée les tables au démarrage (migrations `V1` à `V7` de `db/migration`). Le profil `dev` ajoute la migration `V8` de `db/dev-data` : des comptes de test **réservés au développement**. Une base où `V8` a été appliquée doit toujours être lancée avec ce profil.
 3. **Frontend.**
 
    ```bash
@@ -57,12 +57,18 @@ docs/              documentation (décisions d'architecture, API, maquettes)
 
    Par défaut, l'application pointe vers le backend local (voir `lib/core/constants/app_config.dart`).
 
+### Bases créées avant Flyway
+
+Avant le ticket #76, Flyway ne s'exécutait pas : c'est Hibernate qui créait les tables, avec un schéma différent de celui des migrations (enums en texte, tables `projects`, `activities` et `partners` absentes). Une telle base n'a pas de table `flyway_schema_history` : Flyway refuse de la migrer et l'API ne démarre pas. Ce refus ne modifie rien et ne perd aucune donnée.
+
+**Toute base créée avant Flyway doit être recréée vide avant de déployer cette version**, y compris une éventuelle base utilisée par le backend sur Render. Au démarrage suivant, Flyway crée tout le schéma. Les données de ces bases (des données de test, l'application n'étant pas en production) sont perdues ; n'utilisez pas `baseline-on-migrate`, qui cacherait les écarts de schéma.
+
 ## Sécurité
 
 - Authentification par jetons JWT et refresh tokens.
 - La clé JWT et les identifiants de la base sont fournis par variables d'environnement (`backend-spring/.env.example`) ; le fichier `.env` est ignoré par Git.
 - Les anciennes valeurs, présentes dans l'historique Git, ne doivent plus être utilisées : générer une nouvelle clé JWT et un nouveau mot de passe de base pour chaque environnement.
-- Les comptes de test de la migration `V8` doivent être retirés en production.
+- Les comptes de test de la migration `V8` ne sont appliqués qu'avec le profil `dev` (dossier `db/dev-data`) : jamais sur Render ni en production.
 
 ## Documentation
 
