@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
  
 import '../../shared/models/role.dart';
 import '../../shared/providers/auth_provider.dart';
+import '../../shared/providers/current_user_provider.dart';
 import 'route_names.dart';
  
 // ─────────────────────────────────────────────────────────────
