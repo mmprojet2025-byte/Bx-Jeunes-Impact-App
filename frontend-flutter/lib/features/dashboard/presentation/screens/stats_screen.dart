@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/theme/app_colors.dart';
-import '../../../../../shared/widgets/app_bar/custom_app_bar.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/app_bar/custom_app_bar.dart';
  
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});

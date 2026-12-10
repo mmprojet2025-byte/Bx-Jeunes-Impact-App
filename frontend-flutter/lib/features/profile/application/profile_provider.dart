@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/user.dart';
 import '../../../shared/providers/auth_provider.dart';
-import 'profile_repository.dart';
+import '../data/profile_repository.dart';
 
 final profileProvider = AsyncNotifierProvider<ProfileNotifier, AppUser>(ProfileNotifier.new);
 

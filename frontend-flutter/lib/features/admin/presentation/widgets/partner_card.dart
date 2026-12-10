@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../data/partner_repository.dart';
+import '../../data/partner_repository.dart';
 import 'partner_level_badge.dart';
 
 class PartnerCard extends StatelessWidget {

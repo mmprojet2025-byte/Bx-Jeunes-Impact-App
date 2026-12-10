@@ -32,17 +32,17 @@ on reprend à la première case non cochée.
 ## Phase 1 — Activer Flyway (audit étape 4 : C3, C4, C5)
 
 - [x] 1.1 Ticket #76 et branche `bugfix/76-activer-flyway`.
-- [ ] 1.2 Ajouter `spring-boot-starter-flyway` au `pom.xml` (C4).
-- [ ] 1.3 `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` sur les champs enum : `User.roles`, `Project.status`,
+- [x] 1.2 Ajouter `spring-boot-starter-flyway` au `pom.xml` (C4).
+- [x] 1.3 `@JdbcTypeCode(SqlTypes.NAMED_ENUM)` sur les champs enum : `User.roles`, `Project.status`,
   `Activity.category`, `Partner.level`, `Registration.status` (C3).
-- [ ] 1.4 Aligner les entités sur le schéma des migrations là où `validate` le demande, sans toucher
+- [x] 1.4 Aligner les entités sur le schéma des migrations là où `validate` le demande, sans toucher
   aux migrations (par exemple `RefreshToken.expiryDate` : `Instant` face à `TIMESTAMP`, M4).
-- [ ] 1.5 `spring.jpa.hibernate.ddl-auto=validate` (C4).
-- [ ] 1.6 ⚠️ Réserver `V8` (comptes de test) au profil `dev` : la déplacer vers un dossier chargé
+- [x] 1.5 `spring.jpa.hibernate.ddl-auto=validate` (C4).
+- [x] 1.6 ⚠️ Réserver `V8` (comptes de test) au profil `dev` : la déplacer vers un dossier chargé
   seulement avec ce profil (C5). **Demande l'accord avant de déplacer V8.**
-- [ ] 1.7 ⚠️ Recréer le conteneur `bxji-db` (commande lancée par le responsable du projet), puis
+- [x] 1.7 ⚠️ Recréer le conteneur `bxji-db` (commande lancée par le responsable du projet), puis
   premier démarrage : les 8 migrations s'appliquent, `validate` passe.
-- [ ] 1.8 Tests curl : inscription (insertion dans `user_roles` avec `role_enum`), deux connexions,
+- [x] 1.8 Tests curl : inscription (insertion dans `user_roles` avec `role_enum`), deux connexions,
   `/me`, codes d'erreur de #71.
 
 ## Phase 2 — Un frontend qui compile (C1, C2, C7, I10)

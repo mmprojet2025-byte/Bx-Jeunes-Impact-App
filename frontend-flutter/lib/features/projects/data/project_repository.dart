@@ -16,13 +16,13 @@ class ProjectRepository {
           (e) => Project.fromJson(e as Map<String, dynamic>)));
  
   Future<PaginatedResponse<Project>> fetchMine({int page = 0}) =>
-    _api.get<PaginatedResponse<Project>>('\${AppConfig.projectsEndpoint}/mine',
+    _api.get<PaginatedResponse<Project>>('${AppConfig.projectsEndpoint}/mine',
       queryParams: {'page': page, 'size': 20},
       fromJson: (j) => PaginatedResponse.fromJson(j as Map<String, dynamic>,
           (e) => Project.fromJson(e as Map<String, dynamic>)));
  
   Future<Project> fetchById(int id) =>
-    _api.get<Project>('\${AppConfig.projectsEndpoint}/\$id',
+    _api.get<Project>('${AppConfig.projectsEndpoint}/$id',
       fromJson: (j) => Project.fromJson(j as Map<String, dynamic>));
  
   Future<Project> create(Map<String, dynamic> body) =>
@@ -30,11 +30,11 @@ class ProjectRepository {
       fromJson: (j) => Project.fromJson(j as Map<String, dynamic>));
  
   Future<Project> update(int id, Map<String, dynamic> body) =>
-    _api.put<Project>('\${AppConfig.projectsEndpoint}/\$id', body: body,
+    _api.put<Project>('${AppConfig.projectsEndpoint}/$id', body: body,
       fromJson: (j) => Project.fromJson(j as Map<String, dynamic>));
  
   Future<Project> validate(int id, String newStatus, {String? comment}) =>
-    _api.put<Project>('\${AppConfig.projectsEndpoint}/\$id/validate',
+    _api.put<Project>('${AppConfig.projectsEndpoint}/$id/validate',
       body: {'newStatus': newStatus, if (comment != null) 'comment': comment},
       fromJson: (j) => Project.fromJson(j as Map<String, dynamic>));
 }

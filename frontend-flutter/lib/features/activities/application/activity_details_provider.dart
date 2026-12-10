@@ -43,7 +43,7 @@ class ActivityRegistrationNotifier
           .where((r) =>
               r.activity.id == activityId && r.status.isActive)
           .firstOrNull;
-      state = AsyncData(reg as Registration);
+      state = AsyncData(reg);
     } catch (e, st) {
       state = AsyncError(e, st);
     }

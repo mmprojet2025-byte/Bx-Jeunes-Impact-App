@@ -16,18 +16,12 @@ class AttendanceNotifier
 
 Future<void> _load() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      final raw = await _repo.fetchForActivity(activityId);
-      return raw
-          .map((e) => Registration.fromJson(e as Map<String, dynamic>))
-          .toList();
-    });
+    state = await AsyncValue.guard(
+        () => _repo.fetchAttendance(activityId),);
   }
 
   Future<void> mark(int registrationId, RegistrationStatus status) async {
     final updated = await _repo.markAttendance(registrationId, status);
-   
-        await _repo.markAttendance(registrationId, status);
     state = state.whenData((list) => list
         .map((r) => r.id == registrationId ? updated : r)
         .toList(),);

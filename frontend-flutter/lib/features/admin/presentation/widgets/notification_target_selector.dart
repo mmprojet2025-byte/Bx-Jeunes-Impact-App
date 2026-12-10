@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../data/notification_models.dart';
+import '../../data/notification_models.dart';
 
 class NotificationTargetSelector extends StatelessWidget {
   final NotificationTarget selected;
