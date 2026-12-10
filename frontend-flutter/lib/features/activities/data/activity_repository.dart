@@ -16,7 +16,7 @@ class ActivityRepository {
           (e) => Activity.fromJson(e as Map<String, dynamic>),),);
  
   Future<Activity> fetchById(int id) =>
-    _api.get<Activity>(r'${AppConfig.activitiesEndpoint}/$id',
+    _api.get<Activity>('${AppConfig.activitiesEndpoint}/$id',
       fromJson: (j) => Activity.fromJson(j as Map<String, dynamic>),);
  
   Future<Activity> create(Map<String, dynamic> body) =>
@@ -24,10 +24,10 @@ class ActivityRepository {
       fromJson: (j) => Activity.fromJson(j as Map<String, dynamic>),);
  
   Future<Activity> update(int id, Map<String, dynamic> body) =>
-    _api.put<Activity>(r'${AppConfig.activitiesEndpoint}/$id', body: body,
+    _api.put<Activity>('${AppConfig.activitiesEndpoint}/$id', body: body,
       fromJson: (j) => Activity.fromJson(j as Map<String, dynamic>),);
  
-  Future<void> delete(int id) => _api.delete(r'${AppConfig.activitiesEndpoint}/$id');
+  Future<void> delete(int id) => _api.delete('${AppConfig.activitiesEndpoint}/$id');
 }
  
 final activityRepositoryProvider = Provider<ActivityRepository>((ref) =>

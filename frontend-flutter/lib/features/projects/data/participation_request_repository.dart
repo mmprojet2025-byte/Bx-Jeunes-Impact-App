@@ -21,12 +21,12 @@ class ParticipationRequestRepository {
       .toList();
 }
   Future<ParticipationRequest> request(int projectId, {String? message}) =>
-    _api.post<ParticipationRequest>('\${AppConfig.projectsEndpoint}/\$projectId/participation-requests',
+    _api.post<ParticipationRequest>('${AppConfig.projectsEndpoint}/$projectId/participation-requests',
       body: {if (message != null) 'message': message},
       fromJson: (j) => ParticipationRequest.fromJson(j as Map<String,dynamic>));
  
   Future<ParticipationRequest> respond(int requestId, String status) =>
-    _api.put<ParticipationRequest>('/participation-requests/\$requestId',
+    _api.put<ParticipationRequest>('/participation-requests/$requestId',
       body: {'status': status},
       fromJson: (j) => ParticipationRequest.fromJson(j as Map<String,dynamic>));
 }
