@@ -20,6 +20,13 @@ analyzer:
     - '**/*.gen.dart'
     - 'lib/generated/**'
     - 'lib/l10n/generated/**'
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
 
   # ── Niveaux d'erreurs ─────────────────────────────────────
   errors:
