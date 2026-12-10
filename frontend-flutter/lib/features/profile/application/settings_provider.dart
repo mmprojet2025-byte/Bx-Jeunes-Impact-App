@@ -11,9 +11,9 @@ class SettingsNotifier extends AsyncNotifier<UserPreferences> {
   Future<UserPreferences> build() =>
       ref.read(profileRepositoryProvider).getPreferences();
 
-  @override
-  Future<void> update(UserPreferences cb) async {
-    final updated = await ref.read(profileRepositoryProvider).updatePreferences(cb);
+  Future<void> save(UserPreferences preferences) async {
+    final updated =
+        await ref.read(profileRepositoryProvider).updatePreferences(preferences);
     state = AsyncData(updated);
   }
 }
