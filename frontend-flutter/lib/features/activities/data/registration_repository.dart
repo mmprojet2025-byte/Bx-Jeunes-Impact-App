@@ -8,8 +8,8 @@ class RegistrationRepository {
   final ApiService _api;
   RegistrationRepository(this._api);
  
-  Future<List<dynamic>> fetchMine() =>
-    _api.get<List<dynamic>>('${AppConfig.activitiesEndpoint}/my-registrations',
+  Future<List<Registration>> fetchMine() =>
+    _api.get<List<Registration>>('${AppConfig.activitiesEndpoint}/my-registrations',
       fromJson: (j) => (j as List).map((e) => Registration.fromJson(e as Map<String,dynamic>)).toList(),);
  
   Future<Registration> register(int activityId) =>
@@ -19,18 +19,14 @@ class RegistrationRepository {
   Future<void> cancel(int registrationId) =>
     _api.delete('/registrations/$registrationId');
  
-  Future<List<dynamic>> fetchAttendance(int activityId) =>
-    _api.get<List<dynamic>>('${AppConfig.activitiesEndpoint}/$activityId/attendance',
+  Future<List<Registration>> fetchAttendance(int activityId) =>
+    _api.get<List<Registration>>('${AppConfig.activitiesEndpoint}/$activityId/attendance',
       fromJson: (j) => (j as List).map((e) => Registration.fromJson(e as Map<String,dynamic>)).toList(),);
  
   Future<Registration> markAttendance(int registrationId, RegistrationStatus status) =>
     _api.put<Registration>('/registrations/$registrationId/attendance',
       body: {'status': status.jsonValue},
       fromJson: (j) => Registration.fromJson(j as Map<String,dynamic>),);
-
-  Future<Object?> fetchForActivity(int activityId) async {
-    return null;
-  }
 }
  
 final registrationRepositoryProvider = Provider<RegistrationRepository>((ref) =>
